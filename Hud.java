@@ -260,26 +260,25 @@ public final class Hud {
         shownHealth += (health - shownHealth) * Math.min(1, dt * 12);
         trail = Math.max(shownHealth, trail + (health - trail) * Math.min(1, dt * 3));
 
-        b.w = 150;
-        b.h = 46;
-        frame(c, b.x, b.y, b.w, b.h);
-        int left = b.x + 8;
+        b.w = 96;
+        b.h = 43;
+        header(c, b.x, b.y, b.w, "Target", "player");
+        frame(c, b.x, b.y + 17, b.w, 26);
+        int left = b.x + 6;
         if (shown instanceof AbstractClientPlayerEntity p) {
-            Draw.round(c, b.x + 6, b.y + 7, 32, 32, 6, Draw.CARD);
-            PlayerSkinDrawer.draw(c, p.getSkinTextures(), b.x + 8, b.y + 9, 28);
-            left = b.x + 44;
+            PlayerSkinDrawer.draw(c, p.getSkinTextures(), b.x + 4, b.y + 21, 18);
+            left = b.x + 26;
         }
-        int right = b.x + b.w - 8;
-        Draw.text(c, Draw.trim(shown.getName().getString(), right - left), left, b.y + 8, Draw.TEXT);
-        String hp = String.format(Locale.ROOT, "%.1f / %.0f HP", health, max);
-        if (shown.getAbsorptionAmount() > 0) hp += String.format(Locale.ROOT, " +%.0f", shown.getAbsorptionAmount());
-        Draw.text(c, hp, left, b.y + 20, Draw.DIM);
+        int right = b.x + b.w - 6;
+        String hp = String.format(Locale.ROOT, "%.1f", health + shown.getAbsorptionAmount());
+        int hpX = right - Draw.width(hp);
+        Draw.text(c, Draw.trim(shown.getName().getString(), hpX - left - 4), left, b.y + 21, Draw.TEXT);
+        Draw.text(c, hp, hpX, b.y + 21, Draw.DIM);
         int w = right - left;
         float now01 = Math.max(0, Math.min(1, shownHealth / max)), old01 = Math.max(0, Math.min(1, trail / max));
-        Draw.round(c, left, b.y + 34, w, 5, 2, Draw.FIELD);
-        // jasny ślad pokazuje, ile życia właśnie ubyło
-        if (old01 > 0) Draw.round(c, left, b.y + 34, Math.max(5, w * old01), 5, 2, 0x80FFFFFF);
-        if (now01 > 0) Draw.round(c, left, b.y + 34, Math.max(5, w * now01), 5, 2, Draw.accent());
+        Draw.round(c, left, b.y + 35, w, 3, 1, Draw.FIELD);
+        if (old01 > 0) Draw.round(c, left, b.y + 35, w * old01, 3, 1, 0x80FFFFFF);
+        if (now01 > 0) Draw.round(c, left, b.y + 35, w * now01, 3, 1, Draw.accent());
     }
 
     private static void key(DrawContext c, String label, boolean down, int x, int y, int w) {

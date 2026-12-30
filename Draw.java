@@ -3,7 +3,6 @@ package dev.nebula.client;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
 public final class Draw {
@@ -171,18 +170,15 @@ public final class Draw {
         c.getMatrices().pop();
     }
 
-    private static Text styled(String s) {
-        int scale = (int) MinecraftClient.getInstance().getWindow().getScaleFactor();
-        Identifier font = Identifier.of("nebulaclient", "ui" + Math.max(1, Math.min(6, scale)));
-        return Text.literal(s).styled(style -> style.withFont(font));
-    }
-
     public static void text(DrawContext c, String s, int x, int y, int color) {
-        c.drawText(MinecraftClient.getInstance().textRenderer, styled(s), x, y, color, false);
+        if (!Fonts.draw(c, s, x, y, color)) {
+            c.drawText(MinecraftClient.getInstance().textRenderer, s, x, y, color, false);
+        }
     }
 
     public static int width(String s) {
-        return MinecraftClient.getInstance().textRenderer.getWidth(styled(s));
+        int w = Fonts.width(s);
+        return w >= 0 ? w : MinecraftClient.getInstance().textRenderer.getWidth(s);
     }
 
     public static String trim(String s, int max) {
