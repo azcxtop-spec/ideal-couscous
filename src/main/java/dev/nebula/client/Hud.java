@@ -323,7 +323,7 @@ public final class Hud {
             int x = c.getScaledWindowWidth() - w - 6;
             Draw.round(c, x, y, w, 14, 5, Draw.BG);
             Draw.text(c, m.name, x + 7, y + 3, Draw.TEXT);
-            marker(c, x + w - 4, y + 3, 8);
+            Draw.round(c, x + w - 4, y + 3, 2, 8, 1, Draw.accent());
             y += 16;
         }
     }
