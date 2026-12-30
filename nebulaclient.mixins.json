@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.nebula.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["GameRendererMixin", "GameRendererAccessor", "WorldMixin", "TimeMixin", "SimpleOptionAccessor", "OutlineMixin", "OutlineColorMixin", "KeyboardInputMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
