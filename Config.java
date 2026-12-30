@@ -106,7 +106,7 @@ public final class Config {
                 JsonObject o = root.getAsJsonObject(m.name);
                 if (o == null) continue;
                 m.enabled = o.get("enabled").getAsBoolean();
-                m.key = o.get("key").getAsInt();
+                m.key = m.category == Module.Category.HUD ? -1 : o.get("key").getAsInt();
                 for (Setting s : m.settings) {
                     if (o.has(s.name)) s.value = o.get(s.name).getAsFloat();
                 }

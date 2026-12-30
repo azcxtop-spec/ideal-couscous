@@ -141,7 +141,7 @@ public final class Modules {
         if (mc.player == null) return;
         long window = mc.getWindow().getHandle();
         for (Module m : ALL) {
-            boolean down = m.key >= 0 && InputUtil.isKeyPressed(window, m.key);
+            boolean down = m.category != HUD && m.key >= 0 && InputUtil.isKeyPressed(window, m.key);
             if (down && !m.keyWasDown && mc.currentScreen == null) {
                 m.enabled = !m.enabled;
                 Config.save();

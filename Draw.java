@@ -74,8 +74,6 @@ public final class Draw {
         c.disableScissor();
     }
 
-    private static final Identifier FONT = Identifier.of("nebulaclient", "ui");
-
     /** Gładki zaokrąglony prostokąt, rysowany w pikselach ekranu. */
     public static void round(DrawContext c, float fx, float fy, float fw, float fh, int r, int color) {
         int s = (int) MinecraftClient.getInstance().getWindow().getScaleFactor();
@@ -174,7 +172,9 @@ public final class Draw {
     }
 
     private static Text styled(String s) {
-        return Text.literal(s).styled(style -> style.withFont(FONT));
+        int scale = (int) MinecraftClient.getInstance().getWindow().getScaleFactor();
+        Identifier font = Identifier.of("nebulaclient", "ui" + Math.max(1, Math.min(6, scale)));
+        return Text.literal(s).styled(style -> style.withFont(font));
     }
 
     public static void text(DrawContext c, String s, int x, int y, int color) {

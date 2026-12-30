@@ -236,26 +236,50 @@ public final class Hud {
         }
     }
 
+    private static LivingEntity shown;
+    private static long seenAt, lastFrame;
+    private static float shownHealth, trail;
+
     private static void target(DrawContext c, MinecraftClient mc, Box b, boolean preview) {
+        long now = System.currentTimeMillis();
         LivingEntity t = mc.targetedEntity instanceof LivingEntity l && !l.isInvisible() ? l : null;
         if (t == null && preview) t = mc.player;
-        if (t == null) return;
-        b.w = 138;
+        if (t != null) {
+            if (t != shown) shownHealth = trail = t.getHealth();
+            shown = t;
+            seenAt = now;
+        }
+        // panel zostaje chwilę po zjechaniu z celu, żeby nie migał
+        if (shown == null || now - seenAt > 1200 || shown.isRemoved() || shown.isInvisible()) {
+            shown = null;
+            return;
+        }
+        float dt = Math.min(0.1f, (now - lastFrame) / 1000f);
+        lastFrame = now;
+        float health = shown.getHealth(), max = shown.getMaxHealth();
+        shownHealth += (health - shownHealth) * Math.min(1, dt * 12);
+        trail = Math.max(shownHealth, trail + (health - trail) * Math.min(1, dt * 3));
+
+        b.w = 150;
         b.h = 46;
         frame(c, b.x, b.y, b.w, b.h);
         int left = b.x + 8;
-        if (t instanceof AbstractClientPlayerEntity p) {
+        if (shown instanceof AbstractClientPlayerEntity p) {
             Draw.round(c, b.x + 6, b.y + 7, 32, 32, 6, Draw.CARD);
             PlayerSkinDrawer.draw(c, p.getSkinTextures(), b.x + 8, b.y + 9, 28);
             left = b.x + 44;
         }
         int right = b.x + b.w - 8;
-        Draw.text(c, Draw.trim(t.getName().getString(), right - left), left, b.y + 9, Draw.TEXT);
-        Draw.text(c, String.format(Locale.ROOT, "%.1f HP", t.getHealth()), left, b.y + 21, Draw.DIM);
-        float ratio = Math.max(0, Math.min(1, t.getHealth() / t.getMaxHealth()));
+        Draw.text(c, Draw.trim(shown.getName().getString(), right - left), left, b.y + 8, Draw.TEXT);
+        String hp = String.format(Locale.ROOT, "%.1f / %.0f HP", health, max);
+        if (shown.getAbsorptionAmount() > 0) hp += String.format(Locale.ROOT, " +%.0f", shown.getAbsorptionAmount());
+        Draw.text(c, hp, left, b.y + 20, Draw.DIM);
         int w = right - left;
+        float now01 = Math.max(0, Math.min(1, shownHealth / max)), old01 = Math.max(0, Math.min(1, trail / max));
         Draw.round(c, left, b.y + 34, w, 5, 2, Draw.FIELD);
-        if (ratio > 0) Draw.round(c, left, b.y + 34, Math.max(5, w * ratio), 5, 2, Draw.accent());
+        // jasny ślad pokazuje, ile życia właśnie ubyło
+        if (old01 > 0) Draw.round(c, left, b.y + 34, Math.max(5, w * old01), 5, 2, 0x80FFFFFF);
+        if (now01 > 0) Draw.round(c, left, b.y + 34, Math.max(5, w * now01), 5, 2, Draw.accent());
     }
 
     private static void key(DrawContext c, String label, boolean down, int x, int y, int w) {
@@ -315,7 +339,8 @@ public final class Hud {
     }
 
     private static void moduleList(DrawContext c) {
-        List<Module> on = new ArrayList<>(Modules.ALL.stream().filter(m -> m.enabled).toList());
+        List<Module> on = new ArrayList<>(Modules.ALL.stream()
+                .filter(m -> m.enabled && m.category != Module.Category.HUD).toList());
         on.sort(Comparator.comparingInt((Module m) -> Draw.width(m.name)).reversed());
         int y = 6;
         for (Module m : on) {

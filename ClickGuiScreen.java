@@ -378,7 +378,7 @@ public class ClickGuiScreen extends Screen {
 
         // klik w wiersz rozwija ustawienia, środkowy przycisk ustawia bind
         hit(x, y, w, HEADER, top, bottom, (mx, b) -> {
-            if (b == 2) binding = m;
+            if (b == 2 && m.category != Module.Category.HUD) binding = m;
             else if (!m.settings.isEmpty()) toggleExpand(m);
         }, null);
 
@@ -393,18 +393,22 @@ public class ClickGuiScreen extends Screen {
         int ax = tx - 17;
         if (!m.settings.isEmpty()) chevron(c, ax, y + 12, exp, mix(Draw.DIM, Draw.TEXT, exp));
 
+        // moduły HUD nie mają bindów
+        boolean bindable = m.category != Module.Category.HUD;
         // bind: ikona klawiatury albo nazwa klawisza
         String key = binding == m ? "..." : m.key < 0 ? "" : Hud.keyName(m.key);
         int kw = key.isEmpty() ? 10 : Draw.width(key) + 8;
-        int kx = ax - 6 - kw;
-        if (key.isEmpty()) {
-            if (hover > 0.05f) Draw.icon(c, "keyboard", kx, y + 12, 10, fade(over(kx, y + 10, kw, 14) ? Draw.TEXT : Draw.DIM, hover));
-        } else {
-            float pulse = binding == m ? (float) (0.5 + 0.5 * Math.sin(System.currentTimeMillis() / 150.0)) : 0;
-            Draw.round(c, kx, y + 11, kw, 13, 4, mix(Draw.FIELD, Draw.accent(), pulse));
-            Draw.text(c, key, kx + 4, y + 14, Draw.TEXT);
+        int kx = bindable ? ax - 6 - kw : ax;
+        if (bindable) {
+            if (key.isEmpty()) {
+                if (hover > 0.05f) Draw.icon(c, "keyboard", kx, y + 12, 10, fade(over(kx, y + 10, kw, 14) ? Draw.TEXT : Draw.DIM, hover));
+            } else {
+                float pulse = binding == m ? (float) (0.5 + 0.5 * Math.sin(System.currentTimeMillis() / 150.0)) : 0;
+                Draw.round(c, kx, y + 11, kw, 13, 4, mix(Draw.FIELD, Draw.accent(), pulse));
+                Draw.text(c, key, kx + 4, y + 14, Draw.TEXT);
+            }
+            hit(kx, y + 10, kw, 14, top, bottom, (mx, b) -> binding = m, null);
         }
-        hit(kx, y + 10, kw, 14, top, bottom, (mx, b) -> binding = m, null);
 
         int room = kx - x - 18;
         Draw.text(c, Draw.trim(m.name, room), x + 8, y + 7, Draw.TEXT);
