@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "nebulaclient",
+  "version": "${version}",
+  "name": "Nebula Client",
+  "description": "Dark-style HUD and menu.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.nebula.client.NebulaClient"] },
+  "mixins": ["nebulaclient.mixins.json"],
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "1.21.4", "java": ">=21", "fabric-api": "*" }
+}
